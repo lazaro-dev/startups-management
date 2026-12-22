@@ -1,18 +1,23 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+
+import { PAPEL, PAPEL_LABEL } from '../../core/auth/models/papel';
 import { AuthStateService } from '../../core/auth/services/auth-state.service';
+import { API_URL } from '../../core/config/api.config';
+import { ChangePasswordComponent } from '../change-password/change-password.component';
 import { SidebarComponent } from '../sidebar/sidebar.component';
 
 @Component({
   selector: 'app-admin-layout',
   standalone: true,
-  imports: [RouterOutlet, SidebarComponent],
+  imports: [RouterOutlet, SidebarComponent, ChangePasswordComponent],
   templateUrl: './admin-layout.component.html',
 })
 export class AdminLayoutComponent {
   private readonly authState = inject(AuthStateService);
 
   readonly isMenuOpen = signal(false);
+  readonly isChangingPassword = signal(false);
   readonly currentUser = this.authState.currentUser;
 
   readonly userInitials = computed(() => {
@@ -29,19 +34,25 @@ export class AdminLayoutComponent {
       .join('');
   });
 
+  readonly photoUrl = computed(() => {
+    const user = this.currentUser();
+
+    return user?.hasPhoto ? `${API_URL}/entidades/${user.code}/foto` : null;
+  });
+
+  /** O papel de Administrador do Sistema prevalece; senão, os demais papéis, exceto Usuário. */
   readonly userRoleLabel = computed(() => {
-    const role = this.currentUser()?.role;
+    const roles = this.currentUser()?.roles ?? [];
 
-    const labels: Record<string, string> = {
-      ADMIN: 'Administrador',
-      COMMITTEE: 'Comitê gestor',
-      STARTUP_ADMIN: 'Administrador de startup',
-      COLLABORATOR: 'Colaborador',
-      GUEST: 'Convidado',
-      SUPPORTER: 'Apoiador',
-    };
+    if (roles.includes(PAPEL.ADMINISTRADOR_SISTEMA)) {
+      return PAPEL_LABEL[PAPEL.ADMINISTRADOR_SISTEMA];
+    }
 
-    return role ? labels[role] ?? 'Usuário' : 'Visitante';
+    const labels = roles
+      .filter((role) => role !== PAPEL.USUARIO)
+      .map((role) => PAPEL_LABEL[role] ?? `Papel ${role}`);
+
+    return labels.length > 0 ? labels.join(', ') : PAPEL_LABEL[PAPEL.USUARIO];
   });
 
   toggleMenu(): void {
@@ -50,5 +61,9 @@ export class AdminLayoutComponent {
 
   closeMenu(): void {
     this.isMenuOpen.set(false);
+  }
+
+  logout(): void {
+    this.authState.logout();
   }
 }

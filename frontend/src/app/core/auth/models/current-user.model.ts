@@ -1,22 +1,27 @@
-export type UserRole =
-  | 'ADMIN'
-  | 'COMMITTEE'
-  | 'STARTUP_ADMIN'
-  | 'COLLABORATOR'
-  | 'GUEST'
-  | 'SUPPORTER';
-
+/** Usuário logado, como a API devolve em `/auth/login` e `/auth/me`. */
 export interface CurrentUser {
-  id: number;
+  /** Código da entidade. */
+  code: number;
   name: string;
-  email: string;
-  role: UserRole;
+  login: string;
+  /** Códigos dos papéis ativos (ver `PAPEL`); definem as permissões. */
+  roles: number[];
+  hasPhoto: boolean;
+}
+
+export interface LoginResponse {
+  token: string;
+  expiresAt: string;
+  user: CurrentUser;
 }
 
 export interface NavigationItem {
+  /** Grupo do menu. Ex.: `Acompanhamento`. */
+  section: string;
   label: string;
   route: string;
   icon: string;
-  allowedRoles: UserRole[];
+  /** Papéis que veem o item. O Administrador do Sistema vê todos. */
+  roles: number[];
   badge?: string;
 }

@@ -14,12 +14,14 @@
 >
   <div class="flex h-20 shrink-0 items-center justify-between border-b border-white/10 px-5">
     <a
-      routerLink="/dashboard"
+      routerLink="/inicio"
       (click)="closeMenu()"
       class="flex items-center gap-3"
       aria-label="Startup Platform - início"
     >
-      <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500 text-xl font-bold">
+      <div
+        class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500 text-xl font-bold"
+      >
         S
       </div>
 
@@ -39,26 +41,31 @@
     </button>
   </div>
 
-  <nav
-    aria-label="Navegação principal"
-    class="flex-1 space-y-1 overflow-y-auto px-3 py-6"
-  >
-    <p class="mb-3 px-3 text-xs font-semibold uppercase tracking-widest text-slate-500">
-      Menu principal
-    </p>
+  <nav aria-label="Navegação principal" class="flex-1 space-y-1 overflow-y-auto px-3 py-6">
+    <a
+      routerLink="/inicio"
+      routerLinkActive="bg-blue-600 text-white shadow-sm"
+      (click)="closeMenu()"
+      class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-300 transition hover:bg-white/10 hover:text-white"
+    >
+      <span aria-hidden="true" class="flex w-5 shrink-0 justify-center text-lg">⌂</span>
+      <span class="flex-1">Início</span>
+    </a>
 
-    @for (item of visibleItems(); track item.route) {
+    @for (item of visibleItems(); track item.route; let index = $index) {
+      @if (index === 0 || visibleItems()[index - 1].section !== item.section) {
+        <p class="mb-1 mt-5 px-3 text-xs font-semibold uppercase tracking-widest text-slate-500">
+          {{ item.section }}
+        </p>
+      }
       <a
         [routerLink]="item.route"
         routerLinkActive="bg-blue-600 text-white shadow-sm"
         [routerLinkActiveOptions]="{ exact: true }"
         (click)="closeMenu()"
-        class="group flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-slate-300 transition hover:bg-white/10 hover:text-white"
+        class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-300 transition hover:bg-white/10 hover:text-white"
       >
-        <span
-          aria-hidden="true"
-          class="flex w-5 shrink-0 justify-center text-lg"
-        >
+        <span aria-hidden="true" class="flex w-5 shrink-0 justify-center text-lg">
           {{ item.icon }}
         </span>
 
@@ -71,9 +78,7 @@
         }
       </a>
     } @empty {
-      <p class="px-3 py-4 text-sm text-slate-400">
-        Nenhuma opção disponível para este perfil.
-      </p>
+      <p class="px-3 py-4 text-sm text-slate-400">Nenhuma opção disponível para este perfil.</p>
     }
   </nav>
 
