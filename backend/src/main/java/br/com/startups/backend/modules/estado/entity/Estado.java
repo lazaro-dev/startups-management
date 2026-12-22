@@ -3,6 +3,7 @@ package br.com.startups.backend.modules.estado.entity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -12,7 +13,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "ESTADO")
+@Table(name = "ESTADO", indexes = @Index(name = "IDX_ESTADO_ESCDESC", columnList = "ESCDESC"))
 public class Estado {
 
     @Id
@@ -21,9 +22,4 @@ public class Estado {
 
     @Column(name = "ESCDESC", length = 40, nullable = false)
     private String description;
-
-    public Estado(String uf, String description) {
-        this.uf = uf;
-        this.description = description;
-    }
 }
