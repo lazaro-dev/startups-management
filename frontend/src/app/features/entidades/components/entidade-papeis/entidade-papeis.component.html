@@ -1,0 +1,69 @@
+<ui-modal [title]="'Papéis de ' + entidade().description" size="lg" (close)="close.emit()">
+  <div class="space-y-5 px-6 py-6">
+    @if (errorMessage()) {
+      <ui-alert variant="error" [message]="errorMessage()" />
+    }
+
+    @if (successMessage()) {
+      <ui-alert variant="success" [message]="successMessage()" />
+    }
+
+    <ui-table
+      [columns]="columns"
+      [items]="roles()"
+      [loading]="isLoading()"
+      rowKey="relationCode"
+      emptyMessage="Nenhum papel atribuído."
+    >
+      <ng-template uiTableCell="actions" let-role>
+        @if ($any(role).active) {
+          <ui-button
+            size="sm"
+            variant="danger"
+            [disabled]="isSaving()"
+            (clicked)="cancelRole($any(role))"
+          >
+            Cancelar
+          </ui-button>
+        } @else {
+          <ui-button
+            size="sm"
+            variant="secondary"
+            [disabled]="isSaving()"
+            (clicked)="reactivate($any(role))"
+          >
+            Reativar
+          </ui-button>
+        }
+      </ng-template>
+    </ui-table>
+
+    <form class="rounded-xl border border-slate-200 p-4" (submit)="add(); $event.preventDefault()">
+      <h3 class="mb-3 text-sm font-semibold text-slate-800">Atribuir papel</h3>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <ui-select
+          id="papel-relation"
+          label="Papel"
+          [required]="true"
+          [formControl]="relationControl"
+          [loadOptions]="loadRelations"
+        />
+
+        @if (isStartup()) {
+          <ui-select
+            id="papel-responsible"
+            label="Responsável"
+            hint="Entidades com o papel Responsável ativo."
+            [formControl]="responsibleControl"
+            [loadOptions]="loadResponsibles"
+          />
+        }
+      </div>
+
+      <div class="mt-4 flex justify-end">
+        <ui-button type="submit" [loading]="isSaving()">Atribuir</ui-button>
+      </div>
+    </form>
+  </div>
+</ui-modal>
