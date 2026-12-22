@@ -1,10 +1,11 @@
+import { API_URL } from '@/app/core/config/api.config';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LogradouroListComponent } from './logradouro-list.component';
 
-const API = 'http://localhost:8080/api';
+const API = API_URL;
 const RUA = {
   cep: '56300000',
   typeCode: 1,

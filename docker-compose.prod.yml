@@ -1,0 +1,14 @@
+# Frontend de produção (nginx) sobre o ambiente de desenvolvimento, na porta 8000.
+# Uso: docker compose -f docker-compose.dev.yml -f docker-compose.prod.yml up -d --build frontend-prod
+services:
+  frontend-prod:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - startup-network

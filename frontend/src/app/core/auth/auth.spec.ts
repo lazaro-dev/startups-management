@@ -1,3 +1,4 @@
+import { API_URL } from '@/app/core/config/api.config';
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -16,7 +17,7 @@ import { PAPEL } from './models/papel';
 import { AuthStateService } from './services/auth-state.service';
 import { AuthTokenService } from './services/auth-token.service';
 
-const API = 'http://localhost:8080/api';
+const API = API_URL;
 const KATIA: CurrentUser = {
   code: 13,
   name: 'Katia',

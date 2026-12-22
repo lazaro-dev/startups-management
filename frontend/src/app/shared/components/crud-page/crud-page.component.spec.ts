@@ -1,10 +1,11 @@
+import { API_URL } from '@/app/core/config/api.config';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EstadoListComponent } from '@/app/features/estados/pages/estado-list/estado-list.component';
 
-const URL = 'http://localhost:8080/api/estados';
+const URL = `${API_URL}/estados`;
 const BAHIA = { uf: 'BA', description: 'Bahia' };
 
 /** Exercita a tela genérica por meio do cadastro de Estado. */

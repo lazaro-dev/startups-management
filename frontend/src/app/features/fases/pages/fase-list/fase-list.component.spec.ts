@@ -1,10 +1,11 @@
+import { API_URL } from '@/app/core/config/api.config';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FaseListComponent } from './fase-list.component';
 
-const URL = 'http://localhost:8080/api/fases';
+const URL = `${API_URL}/fases`;
 const IDEIA = { code: 1, description: 'Ideia', position: 1, criteria: null };
 
 describe('cadastro de Fase', () => {
