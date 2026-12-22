@@ -1,10 +1,6 @@
-
 <div class="w-full">
   @if (label()) {
-    <label
-      [for]="id()"
-      class="mb-1.5 block text-sm font-medium text-slate-700"
-    >
+    <label [for]="id()" class="mb-1.5 block text-sm font-medium text-slate-700">
       {{ label() }}
 
       @if (required()) {
@@ -13,24 +9,40 @@
     </label>
   }
 
-  <input
-    [id]="id()"
-    [type]="type()"
-    [value]="value()"
-    [placeholder]="placeholder()"
-    [attr.maxlength]="maxlength()"
-    [required]="required()"
-    [disabled]="disabled()"
-    [attr.aria-invalid]="!!errorMessage()"
-    [attr.aria-describedby]="
-      errorMessage() ? id() + '-error' :
-      hint() ? id() + '-hint' : null
-    "
-    class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100"
-    [class.border-red-500]="!!errorMessage()"
-    (input)="handleInput($any($event.target).value)"
-    (blur)="handleBlur()"
-  />
+  @if (rows()) {
+    <textarea
+      [id]="id()"
+      [rows]="rows()"
+      [value]="displayValue()"
+      [placeholder]="placeholder()"
+      [attr.maxlength]="maxlength()"
+      [required]="required()"
+      [disabled]="disabled()"
+      [attr.aria-invalid]="!!errorMessage()"
+      [attr.aria-describedby]="errorMessage() ? id() + '-error' : hint() ? id() + '-hint' : null"
+      class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100"
+      [class.border-red-500]="!!errorMessage()"
+      (input)="handleInput($any($event.target))"
+      (blur)="handleBlur()"
+    ></textarea>
+  } @else {
+    <input
+      [id]="id()"
+      [type]="type()"
+      [attr.inputmode]="digitsOnly() ? 'numeric' : null"
+      [value]="displayValue()"
+      [placeholder]="placeholder()"
+      [attr.maxlength]="mask() ? null : maxlength()"
+      [required]="required()"
+      [disabled]="disabled()"
+      [attr.aria-invalid]="!!errorMessage()"
+      [attr.aria-describedby]="errorMessage() ? id() + '-error' : hint() ? id() + '-hint' : null"
+      class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100"
+      [class.border-red-500]="!!errorMessage()"
+      (input)="handleInput($any($event.target))"
+      (blur)="handleBlur()"
+    />
+  }
 
   @if (errorMessage()) {
     <p [id]="id() + '-error'" class="mt-1 text-xs text-red-600">

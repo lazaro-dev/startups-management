@@ -1,0 +1,114 @@
+<div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+  <div class="flex items-center gap-3">
+    <div
+      aria-hidden="true"
+      class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-2xl text-blue-700"
+    >
+      {{ config().icon }}
+    </div>
+
+    <div>
+      <h1 class="text-3xl font-bold tracking-tight text-slate-900">{{ config().title }}</h1>
+      <p class="mt-1 text-sm text-slate-500">{{ config().description }}</p>
+    </div>
+  </div>
+
+  @if (!readOnly()) {
+    <ui-button (clicked)="openForm(null)">
+      <span aria-hidden="true" class="text-xl leading-none">+</span>
+      {{ config().createLabel }}
+    </ui-button>
+  }
+</div>
+
+@if (successMessage()) {
+  <ui-alert
+    variant="success"
+    [message]="successMessage()"
+    [dismissible]="true"
+    (dismiss)="successMessage.set('')"
+  />
+}
+
+@if (errorMessage()) {
+  <ui-alert
+    variant="error"
+    [message]="errorMessage()"
+    [dismissible]="true"
+    (dismiss)="errorMessage.set('')"
+  />
+}
+
+<section class="mt-5 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+  <div class="border-b border-slate-200 p-4 sm:p-5">
+    <label for="crud-search" class="sr-only">Pesquisar</label>
+
+    <div class="relative max-w-md">
+      <span
+        aria-hidden="true"
+        class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+      >
+        ⌕
+      </span>
+
+      <input
+        id="crud-search"
+        type="search"
+        class="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        [value]="searchTerm()"
+        [placeholder]="config().searchPlaceholder"
+        (input)="onSearch($any($event.target).value)"
+      />
+    </div>
+  </div>
+
+  <ui-table
+    [columns]="columns()"
+    [items]="data()"
+    [loading]="isLoading()"
+    [rowKey]="config().rowKey"
+    [withoutCardWrapper]="true"
+    (changePage)="onPageChange($event)"
+  >
+    <ng-template uiTableCell="image" let-item>
+      @if (imageUrlOf($any(item)); as url) {
+        <img [src]="url" alt="" loading="lazy" class="h-10 w-10 rounded-full object-cover" />
+      } @else {
+        <div
+          aria-hidden="true"
+          class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-400"
+        >
+          ◯
+        </div>
+      }
+    </ng-template>
+
+    <ng-template uiTableCell="actions" let-item>
+      @for (action of config().rowActions ?? []; track action.label) {
+        <ui-button size="sm" variant="ghost" class="mr-1" (clicked)="action.run($any(item))">
+          {{ action.label }}
+        </ui-button>
+      }
+      @if (!readOnly()) {
+        <ui-button size="sm" variant="secondary" (clicked)="openForm($any(item))">Editar</ui-button>
+        <ui-button size="sm" variant="danger" class="ml-1" (clicked)="remove($any(item))">
+          Excluir
+        </ui-button>
+      }
+    </ng-template>
+  </ui-table>
+</section>
+
+@if (isModalOpen()) {
+  <ui-crud-form
+    [title]="editingItem() ? config().editLabel : config().createLabel"
+    [fields]="config().fields"
+    [item]="editingItem()"
+    [image]="config().image ?? null"
+    [imageUrl]="imageUrlOf(editingItem())"
+    [isSaving]="isSaving()"
+    [errorMessage]="formErrorMessage()"
+    (save)="save($event)"
+    (cancel)="closeForm()"
+  />
+}

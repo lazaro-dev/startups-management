@@ -1,0 +1,96 @@
+<ui-modal [title]="title()" (close)="cancel.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="space-y-5 px-6 py-6">
+      @if (errorMessage()) {
+        <ui-alert variant="error" [message]="errorMessage()" />
+      }
+
+      @if (image(); as image) {
+        <div class="flex items-center gap-4">
+          <div
+            class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-100 text-2xl text-slate-400"
+          >
+            @if (imagePreview(); as preview) {
+              <img [src]="preview" [alt]="image.label" class="h-full w-full object-cover" />
+            } @else {
+              <span aria-hidden="true">◯</span>
+            }
+          </div>
+
+          <div>
+            <span class="mb-1.5 block text-sm font-medium text-slate-700">{{ image.label }}</span>
+
+            <div class="flex flex-wrap gap-2">
+              <label
+                for="crud-form-image"
+                class="inline-flex cursor-pointer items-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus-within:ring-2 focus-within:ring-slate-400"
+              >
+                Escolher imagem
+                <input
+                  id="crud-form-image"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  class="sr-only"
+                  (change)="pickImage($any($event.target))"
+                />
+              </label>
+
+              @if (imagePreview()) {
+                <ui-button size="sm" variant="ghost" (clicked)="removeImage()">Remover</ui-button>
+              }
+            </div>
+
+            @if (imageError()) {
+              <p class="mt-1 text-xs text-red-600" role="alert">{{ imageError() }}</p>
+            } @else if (image.hint) {
+              <p class="mt-1 text-xs text-slate-500">{{ image.hint }}</p>
+            }
+          </div>
+        </div>
+      }
+
+      @for (field of fields(); track field.key) {
+        @if (isHidden(field)) {
+          <!-- Campo oculto: não aparece nem é validado. -->
+        } @else if (field.type === 'select') {
+          <ui-select
+            [id]="'crud-form-' + field.key"
+            [formControlName]="field.key"
+            [label]="field.label"
+            [hint]="field.hint ?? ''"
+            [required]="field.required ?? false"
+            [initialLabel]="initialLabelOf(field)"
+            [loadOptions]="optionLoaders[field.key]"
+            [errorMessage]="errorOf(field)"
+          />
+        } @else {
+          <ui-input
+            [id]="'crud-form-' + field.key"
+            [formControlName]="field.key"
+            [type]="inputTypeOf(field)"
+            [label]="field.label"
+            [placeholder]="field.placeholder ?? ''"
+            [hint]="field.hint ?? ''"
+            [required]="field.required ?? false"
+            [maxlength]="field.maxLength ?? null"
+            [uppercase]="field.uppercase ?? false"
+            [lettersOnly]="field.lettersOnly ?? false"
+            [digitsOnly]="field.type === 'number'"
+            [rows]="field.type === 'memo' ? 4 : null"
+            [mask]="field.mask ?? null"
+            [errorMessage]="errorOf(field)"
+          />
+        }
+      }
+    </div>
+
+    <div class="flex justify-end gap-3 border-t border-slate-100 px-6 py-5">
+      <ui-button variant="secondary" [disabled]="isSaving()" (clicked)="cancel.emit()">
+        Cancelar
+      </ui-button>
+      <ui-button type="submit" [loading]="isSaving()">
+        {{ isSaving() ? 'Salvando...' : 'Salvar' }}
+      </ui-button>
+    </div>
+  </form>
+</ui-modal>
